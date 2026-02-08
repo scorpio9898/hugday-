@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sending You a Hug!</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- CSS STYLES --- */
+        :root {
+            --bg-gradient: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            --heart-color: #ff6b6b;
+            --sweater-color: #ff9f43; /* Cozy Orange */
+            --skin-tone: #ffcdb2;
+            --text-color: #576574;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Nunito', sans-serif;
+            background: #ffeaa7;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Floating Hearts Background */
+        .bg-hearts {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .bg-heart {
+            position: absolute;
+            color: rgba(255, 107, 107, 0.4);
+            animation: floatUp 10s infinite linear;
+            bottom: -50px;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Main Content */
+        .container {
+            text-align: center;
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.85);
+            padding: 3rem;
+            border-radius: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            max-width: 400px;
+            width: 90%;
+        }
+
+        h1 {
+            font-family: 'Fredoka One', cursive;
+            color: var(--heart-color);
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        p {
+            color: var(--text-color);
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+        }
+
+        /* The Avatar/Emoji */
+        .avatar {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            display: inline-block;
+            transition: transform 0.3s;
+        }
+
+        /* The Button */
+        .hug-btn {
+            background-color: var(--heart-color);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: 'Fredoka One', cursive;
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        .hug-btn:hover {
+            transform: scale(1.05);
+            background-color: #ff5252;
+        }
+
+        .hug-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* --- THE HUG ANIMATION (The Arms) --- */
+        .arm {
+            position: fixed;
+            top: 50%;
+            width: 45vw; /* Covers half screen width */
+            height: 120px;
+            background-color: var(--sweater-color);
+            z-index: 20;
+            transition: transform 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+            display: flex;
+            align-items: center;
+        }
+
+        /* Left Arm */
+        .arm.left {
+            left: 0;
+            transform: translateX(-110%); /* Hidden off-screen */
+            border-radius: 0 60px 60px 0;
+            justify-content: flex-end;
+        }
+
+        /* Right Arm */
+        .arm.right {
+            right: 0;
+            transform: translateX(110%); /* Hidden off-screen */
+            border-radius: 60px 0 0 60px;
+            justify-content: flex-start;
+        }
+
+        /* Hands */
+        .hand {
+            width: 60px;
+            height: 80px;
+            background-color: var(--skin-tone);
+            border-radius: 50%;
+            position: relative;
+        }
+
+        .arm.left .hand { margin-right: -30px; }
+        .arm.right .hand { margin-left: -30px; }
+
+        /* The Hugging State (Added via JS) */
+        body.hugging .arm.left {
+            transform: translateX(-10%) rotate(-5deg);
+        }
+
+        body.hugging .arm.right {
+            transform: translateX(10%) rotate(5deg);
+        }
+
+        body.hugging .avatar {
+            transform: scale(0.8); /* Squish the avatar a bit */
+        }
+
+        /* Message that appears after hug */
+        #hidden-message {
+            opacity: 0;
+            margin-top: 20px;
+            font-weight: bold;
+            color: var(--sweater-color);
+            transition: opacity 0.5s;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="bg-hearts" id="heart-container"></div>
+
+    <div class="arm left">
+        <div class="hand"></div>
+    </div>
+    <div class="arm right">
+        <div class="hand"></div>
+    </div>
+
+    <div class="container">
+        <div class="avatar" id="avatar">🤗</div>
+        <h1>Happy Hug Day!</h1>
+        <p>Sometimes all you need is a big, warm squeeze.</p>
+        
+        <button class="hug-btn" onclick="giveHug()">Receive Hug</button>
+
+        <div id="hidden-message">Thinking of you! ❤️</div>
+    </div>
+
+    <script>
+        // 1. Generate Background Hearts
+        const heartContainer = document.getElementById('heart-container');
+        
+        function createHearts() {
+            for(let i=0; i<20; i++) {
+                const heart = document.createElement('div');
+                heart.classList.add('bg-heart');
+                heart.innerHTML = '❤️';
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.fontSize = (Math.random() * 20 + 10) + 'px';
+                heart.style.animationDuration = (Math.random() * 5 + 5) + 's';
+                heart.style.animationDelay = Math.random() * 5 + 's';
+                heartContainer.appendChild(heart);
+            }
+        }
+        createHearts();
+
+        // 2. The Hug Logic
+        function giveHug() {
+            const body = document.body;
+            const btn = document.querySelector('.hug-btn');
+            const message = document.getElementById('hidden-message');
+            const avatar = document.getElementById('avatar');
+
+            // Disable button during animation
+            btn.disabled = true;
+            btn.innerText = "Squeezing...";
+
+            // Trigger CSS animation class
+            body.classList.add('hugging');
+            
+            // Change emoji to happy face
+            setTimeout(() => {
+                avatar.innerHTML = "🥰";
+            }, 300);
+
+            // Release hug after 1.5 seconds
+            setTimeout(() => {
+                body.classList.remove('hugging');
+                btn.innerText = "Hug Again";
+                btn.disabled = false;
+                
+                // Show hidden message
+                message.style.opacity = '1';
+                
+                // Reset emoji
+                setTimeout(() => {
+                    avatar.innerHTML = "🤗";
+                }, 500);
+
+            }, 1500);
+        }
+    </script>
+
+</body>
+</html>
